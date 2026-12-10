@@ -1,8 +1,7 @@
-FROM jenkins/jenkins:2.555.1
+FROM jenkins/jenkins:2.580.1
 USER root
 RUN apt-get update
 RUN apt-get install -y lsb-release
-# RUN apt-get install -y cmake
 RUN curl -fsSLo /usr/share/keyrings/docker-archive-keyring.asc \
   https://download.docker.com/linux/debian/gpg
 RUN echo "deb [arch=$(dpkg --print-architecture) \
@@ -16,5 +15,5 @@ RUN mkdir -p /var/jenkins_home/.ssh && \
     chmod 700 /var/jenkins_home/.ssh && \
     chmod 644 /var/jenkins_home/.ssh/known_hosts
 USER jenkins
-RUN jenkins-plugin-cli --plugins "blueocean docker-workflow"
+RUN jenkins-plugin-cli --plugins "docker-workflow"
 
