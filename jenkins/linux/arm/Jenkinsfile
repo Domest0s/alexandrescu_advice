@@ -8,7 +8,7 @@ pipeline {
     agent {
         docker {
             label 'arm64'
-            image 'work_agent:WIP'
+            image 'cpp_build_agent:WIP'
         }
     }
 
