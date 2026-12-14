@@ -1,0 +1,56 @@
+pipeline {
+
+    agent none
+
+    options {
+        skipDefaultCheckout()
+        ansiColor('xterm')
+    }
+
+    stages {
+        stage('build & test') {
+            matrix {
+                axes {
+                    axis {
+                        name 'cpuArch'
+                        values 'aarch64', 'x86_64'
+                    }
+                }
+
+                agent {
+                    docker {
+                        label "${cpuArch}"
+                        image 'cpp_build_agent:WIP'
+                    }
+                }
+
+                stages {
+                    stage('checkout & clean') {
+                        steps {
+                            checkout scm
+                            sh "./linux/clean.sh"
+                        }
+                    }
+
+                    stage('configure') {
+                        steps {
+                            sh "./linux/generate.sh"
+                        }
+                    }
+
+                    stage('build') {
+                        steps {
+                            sh "./linux/compile.sh"
+                        }
+                    }
+
+                    stage('test') {
+                        steps {
+                            sh "./linux/test.sh"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
