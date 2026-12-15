@@ -6,11 +6,13 @@ find_package(Threads REQUIRED)
 
 set(HEADER_FILES
   sort_jobs.hpp
+  SpeedTester.hpp
 )
 
 set(SOURCE_FILES
   main.cpp
   sort_jobs.cpp
+  SpeedTester.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
