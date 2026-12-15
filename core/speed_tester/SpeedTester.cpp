@@ -80,9 +80,11 @@ char randChar(char low, char high) {
 }
 
 
-void draw_table(const std::vector<SpeedTester::SpeedTestResult>& results,
+std::string build_table(const std::vector<SpeedTester::SpeedTestResult>& results,
         bool redraw)
 {
+    std::stringstream ss;
+
     constexpr size_t TIME_WIDTH = 13;   // Width for printing time
 
     // for better formating, figure out the text width
@@ -99,40 +101,40 @@ void draw_table(const std::vector<SpeedTester::SpeedTestResult>& results,
     {
         // 0. move cursor to the begginning of the table, so that we (!) redraw the table
         const size_t tableHeight = results.size() + 1;
-        std::cout << vt100::move_up(tableHeight);
+        ss << vt100::move_up(tableHeight);
     }
 
     // render table header
-    std::cout << std::setw(maxTitleLen) << "N";
+    ss << std::setw(maxTitleLen) << "N";
     for (const auto& run : results[0].runs)
     {
-        std::cout << std::setw(TIME_WIDTH) << run.N;
+        ss << std::setw(TIME_WIDTH) << run.N;
     }
-    std::cout << "\n";
+    ss << "\n";
 
     // render table body
     for (const SpeedTester::SpeedTestResult& result : results)
     {
-        std::cout << std::setw(maxTitleLen) << result.name;
+        ss << std::setw(maxTitleLen) << result.name;
 
         for (const SpeedTester::SpeedTestResult::Run& run : result.runs)
         {
-            std::cout << std::setw(TIME_WIDTH);
+            ss << std::setw(TIME_WIDTH);
             switch (run.state)
             {
             case SpeedTester::SpeedTestResult::Run::State::NotStarted:
             {
-                std::cout << '.';
+                ss << '.';
                 break;
             }
             case SpeedTester::SpeedTestResult::Run::State::Running:
             {
-                std::cout << randChar('A', 'z');
+                ss << randChar('A', 'z');
                 break;
             }
             case SpeedTester::SpeedTestResult::Run::State::Complete:
             {
-                std::cout << run.elapsedUs;
+                ss << run.elapsedUs;
                 break;
             }
             default:
@@ -140,8 +142,10 @@ void draw_table(const std::vector<SpeedTester::SpeedTestResult>& results,
             }
         }
 
-        std::cout << "\n";
+        ss << "\n";
     }
+
+    return ss.str();
 }
 
 
@@ -196,9 +200,11 @@ void SpeedTester::run()
     std::vector<std::thread> workers;
     std::mutex ticket_pool_mutex;   // regulates access to the result table
 
+    // Number of worker threads
     size_t no_workers = std::thread::hardware_concurrency();
     if (no_workers == 0)
     {
+        constexpr size_t DEFAULT_WORKERS = 4;
         no_workers = DEFAULT_WORKERS;
     }
 
@@ -207,16 +213,30 @@ void SpeedTester::run()
         workers.emplace_back(worker_routine, std::ref(tasks), &ticket_pool_mutex);
     }
 
-    bool redraw = false;
-    do
     {
-        draw_table(results, redraw);
-        redraw = true;
+        const std::string table = build_table(results, false /* redraw */);
+        std::cout << table;
+        //render_table(table);
+    }
 
+    while (true)
+    {
         using namespace std::chrono_literals;
         std::this_thread::sleep_for(100ms);
-    } while (!isFinished(results, ticket_pool_mutex));
-    draw_table(results, true);
+
+        if (isFinished(results, ticket_pool_mutex))
+        {
+            //render_table(table);
+            const std::string table = build_table(results, true /* redraw */);
+            std::cout << table;
+            break;
+        }
+        else
+        {
+            const std::string table = build_table(results, true /* redraw */);
+            std::cout << table;
+        }
+    }
 
     for (std::thread& t : workers)
     {

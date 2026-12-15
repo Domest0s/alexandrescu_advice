@@ -6,8 +6,6 @@
 
 class SpeedTester
 {
-    static constexpr size_t DEFAULT_WORKERS = 4;  // Number of worker threads
-
 public:
 
     struct SortDescriptor
