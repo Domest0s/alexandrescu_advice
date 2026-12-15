@@ -35,7 +35,6 @@ enum class Color
     White
 };
 
-
 const char* color(Color col)
 {
     switch (col)

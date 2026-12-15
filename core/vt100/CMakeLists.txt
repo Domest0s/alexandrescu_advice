@@ -1,7 +1,7 @@
 project(vt100)
 
 set(HEADER_FILES
-    include/vt100.h
+    include/vt100.hpp
 )
 
 set(SOURCE_FILES

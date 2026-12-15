@@ -5,7 +5,6 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 set(HEADER_FILES
-  vt100.hpp
   sort_jobs.hpp
 )
 
@@ -20,6 +19,7 @@ target_link_libraries(${PROJECT_NAME}
   PRIVATE
     # asm_sort
     c_sort
+    vt100
     rnum_generator
     Threads::Threads
 )
