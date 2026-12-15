@@ -6,8 +6,10 @@ set work_dir=%~pd0
 set work_dir=%work_dir:~0,-1%
 call %work_dir%\setup_env.bat
 
-set /a nJobs = %NUMBER_OF_PROCESSORS% / 2
+cd /d %root_dir%
 
-ctest --test-dir %build_dir%
+set command=ctest --preset=windows_%build_type%
+echo ^> %command%
+%command%
 
 endlocal

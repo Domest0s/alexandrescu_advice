@@ -41,7 +41,7 @@
       "name": "windows_debug",
       "displayName": "Windows Debug",
       "description": "Windows Debug projects using Visual Studio compiler",
-      "generator": "Visual Studio 17 2022",
+      "generator": "Visual Studio 18 2026",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": {
@@ -58,7 +58,7 @@
       "name": "windows_release",
       "displayName": "Windows Release",
       "description": "Windows Debug projects using Visual Studio compiler",
-      "generator": "Visual Studio 17 2022",
+      "generator": "Visual Studio 18 2026",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": {
@@ -80,6 +80,46 @@
     {
       "name": "linux_release",
       "configurePreset": "linux_release"
+    },
+    {
+      "name": "windows_debug",
+      "displayName": "Windows Debug",
+      "configurePreset": "windows_debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows_release",
+      "displayName": "Windows Release",
+      "configurePreset": "windows_release",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux_debug",
+      "configurePreset": "linux_debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux_release",
+      "configurePreset": "linux_release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "windows_debug",
+      "displayName": "Windows Debug",
+      "description": "Run ctest for the Debug configuration of the windows_debug build tree",
+      "configurePreset": "windows_debug",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "windows_release",
+      "displayName": "Windows Release",
+      "description": "Run ctest for the Release configuration of the windows_release build tree",
+      "configurePreset": "windows_release",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
     }
   ]
 }
