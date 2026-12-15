@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -48,11 +49,12 @@ public:
 
 private:
     std::vector<SortDescriptor> m_algorithms;
-    size_t N_FLOOR;
-    size_t N_CEILING;
+    size_t m_nFloor;
+    size_t m_nCeiling;
 
 public:
     SpeedTester(const std::vector<SortDescriptor> &algorithms, size_t n_floor, size_t n_ceiling);
 
     void run();
 };
+

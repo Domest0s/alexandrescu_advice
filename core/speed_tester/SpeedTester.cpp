@@ -1,5 +1,7 @@
 #include "SpeedTester.hpp"
 
+#include <cassert>
+#include <cstring>
 #include <vector>
 #include <iostream>
 #include <iomanip>
@@ -145,13 +147,13 @@ void draw_table(const std::vector<SpeedTester::SpeedTestResult>& results,
 
 SpeedTester::SpeedTester(const std::vector<SortDescriptor> &algorithms, size_t n_floor, size_t n_ceiling)
     : m_algorithms(algorithms)
-    , N_FLOOR(n_floor)
-    , N_CEILING(n_ceiling)
+    , m_nFloor(n_floor)
+    , m_nCeiling(n_ceiling)
 {}
 
 void SpeedTester::run()
 {
-    std::vector<SpeedTestResult> results = allocateResutSlots(m_algorithms, N_FLOOR, N_CEILING);
+    std::vector<SpeedTestResult> results = allocateResutSlots(m_algorithms, m_nFloor, m_nCeiling);
 
     // prepare tasks
     std::vector<std::function<void(void)>> tasks;
