@@ -8,6 +8,9 @@ class SpeedTester
 {
 public:
 
+    /**
+     * @brief holds the pointer to the sorting function and its human-readable name
+     */
     struct SortDescriptor
     {
         // This will be our API - all sort functions should acceept two arguments:

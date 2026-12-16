@@ -155,47 +155,55 @@ SpeedTester::SpeedTester(const std::vector<SortDescriptor> &algorithms, size_t n
     , m_nCeiling(n_ceiling)
 {}
 
+
+static std::vector<std::function<void(void)>> createSortingTasks(
+        const std::vector<SpeedTester::SortDescriptor>& algorithms,
+        std::vector<SpeedTester::SpeedTestResult>* resultTable)
+{
+    assert(resultTable != nullptr && "Result table cannot be null");
+
+    std::vector<std::function<void(void)>> tasks;
+
+    for (size_t i = 0; i < algorithms.size(); i++)
+    {
+        const SpeedTester::SortDescriptor& algorithm = algorithms[i];
+        SpeedTester::SpeedTestResult& series = resultTable->at(i);
+
+        std::vector<SpeedTester::SpeedTestResult::Run>& runs = series.runs;
+
+        for (SpeedTester::SpeedTestResult::Run& runResultSlot : runs)
+        {
+            tasks.push_back([&runResultSlot, sorter = algorithm.sorter]()
+                {
+                    // prerun
+                    runResultSlot.state = SpeedTester::SpeedTestResult::Run::State::Running;
+
+                    // Act
+                    // generate array of random numbers.
+                    std::vector<int32_t> arr = generateRandomArray(runResultSlot.N);
+                    assert(arr.size() == runResultSlot.N);
+
+                    auto job = [&sorter, &arr]() {
+                        sorter(arr.data(), arr.size());
+                        };
+                    runResultSlot.elapsedUs = measure<std::chrono::microseconds>(job);
+
+                    // post run
+                    runResultSlot.state = SpeedTester::SpeedTestResult::Run::State::Complete;
+                });
+        }
+
+    }
+
+    return tasks;
+}
+
 void SpeedTester::run()
 {
     std::vector<SpeedTestResult> results = allocateResutSlots(m_algorithms, m_nFloor, m_nCeiling);
 
     // prepare tasks
-    std::vector<std::function<void(void)>> tasks;
-
-    for (size_t i = 0; i < m_algorithms.size(); i++)
-    {
-        const SortDescriptor& algorithm = m_algorithms[i];
-        SpeedTestResult& series = results[i];
-
-        std::vector<SpeedTestResult::Run>& runs = series.runs;
-
-        for (SpeedTestResult::Run& run : runs)
-        {
-            // NOTE (ask Buck): no mutex needed because results are committed to pre-allocated
-            // indepedent memory slots. But will ever see the final data?
-
-            tasks.push_back([&run, sort = algorithm.sorter]()
-                {
-                    // prerun
-                    run.state = SpeedTestResult::Run::State::Running;
-
-                    // Act
-                    using namespace std::chrono;
-
-                    // generate array of random numbers.
-                    std::vector<int32_t> arr = generateRandomArray(run.N);
-                    assert(arr.size() == run.N);
-
-                    auto job = [&sort, &arr]() {
-                        sort(arr.data(), arr.size());
-                        };
-                    run.elapsedUs = measure<std::chrono::microseconds>(job);
-
-                    // post run
-                    run.state = SpeedTestResult::Run::State::Complete;
-                });
-        }
-    }
+    std::vector<std::function<void(void)>> tasks = createSortingTasks(m_algorithms, &results);
 
     std::vector<std::thread> workers;
     std::mutex ticket_pool_mutex;   // regulates access to the result table

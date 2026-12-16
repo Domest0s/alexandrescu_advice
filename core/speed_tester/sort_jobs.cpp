@@ -1,8 +1,12 @@
 #include "sort_jobs.hpp"
 
+#include <cassert>
+
 
 void worker_routine(std::vector<std::function<void(void)>>& tasks, std::mutex* ticket_pool_mutex)
 {
+    assert(ticket_pool_mutex != nullptr && "Mutex pointer cannot be null");
+
     while (true)
     {
         std::function<void(void)> task;
@@ -11,6 +15,7 @@ void worker_routine(std::vector<std::function<void(void)>>& tasks, std::mutex* t
 
             if (tasks.empty())
             {
+                // no more tasks to process - exit the thread
                 return;
             }
             else
