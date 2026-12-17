@@ -79,6 +79,22 @@ char randChar(char low, char high) {
     return low + rand() % (high - low + 1);
 }
 
+std::string compactNumber(size_t n)
+{
+    if (n < 1000)
+    {
+        return std::to_string(n);
+    }
+    else if (n < 1'000'000)
+    {
+        return std::to_string(n / 1'000) + "K";
+    }
+    else
+    {
+        return std::to_string(n / 1'000'000) + "M";
+    }
+}
+
 
 std::string build_table(const std::vector<SpeedTester::SpeedTestResult>& results,
         bool redraw)
@@ -108,7 +124,7 @@ std::string build_table(const std::vector<SpeedTester::SpeedTestResult>& results
     ss << std::setw(maxTitleLen) << "N";
     for (const auto& run : results[0].runs)
     {
-        ss << std::setw(TIME_WIDTH) << run.N;
+        ss << std::setw(TIME_WIDTH) << compactNumber(run.N);
     }
     ss << "\n";
 
