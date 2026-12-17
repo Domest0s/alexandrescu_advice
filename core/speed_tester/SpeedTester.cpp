@@ -2,13 +2,14 @@
 
 #include <cassert>
 #include <cstring>
-#include <vector>
-#include <iostream>
-#include <iomanip>
+#include <array>
 #include <chrono>
-#include <thread>
-#include <mutex>
 #include <functional>
+#include <iomanip>
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
 
 #include "vt100.hpp"
 #include "rnum_generator/generator.h"
@@ -95,6 +96,82 @@ std::string compactNumber(size_t n)
     }
 }
 
+/**
+ * @brief formats value into a fixed 3 character array:
+ *        one decimal below 10 ("1.4"), a dot-padded integer below 100 ("11."),
+ *        a plain integer below 1000 ("123"). Truncates, never rounds up
+ *        into a 4th character.
+ * @return 3 chars + '\0' array.
+ */
+std::array<char, 4> format3(double value)
+{
+    std::array<char, 4> out = { 0 };
+
+    if (value < 9.95)
+    {
+        snprintf(out.data(), out.size(), "%.1f", value);
+    }
+    else if (value < 100)
+    {
+        snprintf(out.data(), out.size(), "%2d.", static_cast<int>(value));
+    }
+    else
+    {
+        assert(value < 1000 && "value must be less than 1000");
+        snprintf(out.data(), out.size(), "%3d", static_cast<int>(value));
+    }
+
+    return out;
+}
+
+/**
+ * @brief converts microseconds to a fixed 6 characters string representation
+ *        of time: 3-char numeric part + unit ("1.0 us", "11. ms", "123 ms",
+ *        "1.4 s ", "123 s "). Seconds may use a 4th digit ("1234 s");
+ *        values beyond 9999 s clamp to "0000 s".
+ */
+std::string compactTime(uint64_t us)
+{
+    char buffer[8] = { 0 };
+
+    if (us < 1'000)
+    {
+        std::array<char, 4> numeric = format3(static_cast<double>(us));
+        snprintf(buffer, sizeof(buffer), "%s us", numeric.data());
+        return std::string(buffer);
+    }
+    else if (us < 1'000'000)
+    {
+        double ms = static_cast<double>(us) / 1'000;
+        std::array<char, 4> numeric = format3(ms);
+        snprintf(buffer, sizeof(buffer), "%s ms", numeric.data());
+        return std::string(buffer);
+    }
+    else
+    {
+        const double s = static_cast<double>(us) / 1'000'000;
+
+        if (s < 1'000)
+        {
+            std::array<char, 4> numeric = format3(s);
+            snprintf(buffer, sizeof(buffer), "%s s ", numeric.data());
+            return std::string(buffer);
+        }
+        else if (s < 10'000)
+        {
+            // 4-digit seconds do not fit the fixed 3 char numeric part,
+            // but "NNNN s" is already exactly 6 characters
+            snprintf(buffer, sizeof(buffer), "%d s", static_cast<int>(s));
+        }
+        else // s >= 10'000
+        {
+            return "0000 s";
+        }
+    }
+
+    return std::string(buffer);
+}
+
 
 std::string build_table(const std::vector<SpeedTester::SpeedTestResult>& results,
         bool redraw)
@@ -122,7 +199,7 @@ std::string build_table(const std::vector<SpeedTester::SpeedTestResult>& results
 
     // render table header
     ss << std::setw(maxTitleLen) << "N";
-    for (const auto& run : results[0].runs)
+    for (const SpeedTester::SpeedTestResult::Run& run : results[0].runs)
     {
         ss << std::setw(TIME_WIDTH) << compactNumber(run.N);
     }
@@ -150,7 +227,7 @@ std::string build_table(const std::vector<SpeedTester::SpeedTestResult>& results
             }
             case SpeedTester::SpeedTestResult::Run::State::Complete:
             {
-                ss << run.elapsedUs;
+                ss << compactTime(run.elapsedUs);
                 break;
             }
             default:
